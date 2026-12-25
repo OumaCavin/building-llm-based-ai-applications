@@ -1,0 +1,25 @@
+# Build the container image and push it to Artifact Registry.
+#
+#   gcloud builds submit --config deploy/gcloud/cloudbuild.yaml \
+#       --substitutions=_REGION=europe-west1,PROJECT_ID=my-project,REPOSITORY=apps
+#
+# The substitutions are read from the Cloud Build trigger, so the same
+# command works from a trigger without changing anything.
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --tag
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/llm-twin:latest
+      - .
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/llm-twin:latest
+
+images:
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/llm-twin:latest
+
+options:
+  logging: CLOUD_LOGGING_ONLY

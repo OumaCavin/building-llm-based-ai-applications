@@ -1,0 +1,39 @@
+# Render blueprint for the course applications.
+#
+# Connect the repository in the Render dashboard and Render reads this file
+# and creates both services without any further clicks.
+#
+#   https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: digital-twin
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: APP_MODE
+        value: app
+      - key: APP_PATH
+        value: apps/digital_twin_app.py
+      - key: GROQ_API_KEY
+        sync: false
+
+  - type: web
+    name: whatsapp-bot
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: APP_MODE
+        value: bot
+      - key: PORT
+        value: "5000"
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false

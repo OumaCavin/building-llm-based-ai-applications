@@ -1,0 +1,20 @@
+# Settings for a deployed Streamlit application.
+#
+# Streamlit Community Cloud, Hugging Face Spaces, Render, Fly.io, Google
+# Cloud Run, AWS and Azure all read this file when it sits next to the
+# application.
+
+[theme]
+primaryColor = "#2F6FEB"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F0F2F6"
+textColor = "#1F2933"
+font = "sans serif"
+
+[server]
+maxUploadSize = 5
+enableCORS = true
+enableXsrfProtection = true
+
+[browser]
+gatherUsageStats = false

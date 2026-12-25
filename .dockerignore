@@ -1,0 +1,19 @@
+# Keep the build context small and the image reproducible.
+.git
+.github
+.gitignore
+.pytest_cache
+**/__pycache__
+**/*.pyc
+.venv
+venv
+env
+build
+dist
+*.egg-info
+notebooks
+docs
+tests
+tools
+deploy
+.streamlit

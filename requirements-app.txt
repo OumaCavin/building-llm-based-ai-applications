@@ -1,0 +1,10 @@
+# Dependencies for the running applications.
+#
+# The notebooks need much more than this. A deployed application only needs
+# the web framework, the shared package and the model clients.
+numpy>=1.21
+streamlit==1.69.0
+flask>=3.0
+twilio>=9.0
+python-dotenv>=1.0
+requests>=2.28

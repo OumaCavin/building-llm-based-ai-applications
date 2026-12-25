@@ -1,0 +1,31 @@
+# Fly.io configuration for the digital twin.
+#
+#   fly launch --copy-config   create the application from this file
+#   fly deploy                 deploy the current commit
+#   fly open                   open the deployed application
+#
+# The application is stopped when nobody uses it and started again on the
+# next request, so it costs nothing while it is idle.
+
+app = "building-llm-twin"
+primary_region = "cdg"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  APP_MODE = "app"
+  APP_PATH = "apps/digital_twin_app.py"
+  PORT = "8501"
+
+[http_service]
+  internal_port = 8501
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+[[vm]]
+  cpu_kind = "shared"
+  cpu_mems = 512

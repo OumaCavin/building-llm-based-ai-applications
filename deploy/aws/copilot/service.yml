@@ -1,0 +1,32 @@
+name: digital-twin
+type: Load Balanced Web Service
+
+http:
+  path: /
+  healthcheck:
+    path: /_stcore/health
+    interval: 15s
+    timeout: 10s
+    healthy_threshold: 2
+    unhealthy_threshold: 3
+    matcher: 200-399
+  deregistration_delay: 60s
+
+image:
+  build:
+    dockerfile: Dockerfile
+    context: ../../
+  port: 8501
+
+cpu: 256
+memory: 512
+platform: linux/x86_64
+count: 1
+exec: true
+
+network:
+  vpc:
+    placement: default
+
+observability:
+  container_insights: true

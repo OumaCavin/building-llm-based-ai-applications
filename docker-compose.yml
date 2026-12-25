@@ -1,0 +1,46 @@
+# Every application in the repository, running locally in containers.
+#
+#   docker compose up --build
+#
+# The services share one image and differ only in the environment, which is
+# exactly how the cloud platforms deploy them.
+
+name: llm-twin
+
+services:
+  digital-twin:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: llm-twin
+    ports:
+      - "8501:8501"
+    environment:
+      APP_MODE: app
+      APP_PATH: apps/digital_twin_app.py
+      PORT: "8501"
+
+  chat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: llm-twin
+    ports:
+      - "8502:8501"
+    environment:
+      APP_MODE: app
+      APP_PATH: apps/chat_app.py
+      PORT: "8501"
+
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: llm-twin
+    ports:
+      - "5000:5000"
+    environment:
+      APP_MODE: bot
+      PORT: "5000"
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}

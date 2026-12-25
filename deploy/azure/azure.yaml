@@ -1,0 +1,19 @@
+name: llm-twin
+metadata:
+  template: llm-twin@0.0.1-beta
+
+infra:
+  provider: bicep
+  path: main.bicep
+  parameters:
+    containerImage: llmtwin.azurecr.io/llm-twin:latest
+    registryServer: llmtwin.azurecr.io
+
+services:
+  app:
+    project: ../..
+    language: py
+    host: containerapp
+    docker:
+      path: ../..
+      image: llm-twin
