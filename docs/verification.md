@@ -1,0 +1,86 @@
+# Verification
+
+Every claim in this repository was checked by running it. This file
+records the result of the last full run, so the evidence can be
+reproduced instead of believed.
+
+Run everything again with:
+
+```bash
+python tools/verify.py
+```
+
+Last run: **2026-12-25 22:39 UTC**
+
+## 1. Notebooks
+
+```
+PASS     module_1_llm_foundations/01_probability_neural_networks.ipynb     6.2s  ok
+PASS     module_1_llm_foundations/01_probability_neural_networks_plain_english.ipynb    5.6s  ok
+PASS     module_1_llm_foundations/02_llm_architecture_anatomy.ipynb        7.1s  ok
+PASS     module_1_llm_foundations/03_transformer_attention.ipynb           5.4s  ok
+PASS     module_1_llm_foundations/04_prompting_techniques.ipynb            2.5s  ok
+PASS     module_1_llm_foundations/04_prompting_techniques_plain_english.ipynb    3.5s  ok
+PASS     module_1_llm_foundations/universal_api_components.ipynb           1.4s  ok
+PASS     module_2_embeddings_and_rag/week2_06_string_surgery_text_processing.ipynb    3.2s  ok
+PASS     module_2_embeddings_and_rag/week2_06_string_surgery_text_processing_plain_english.ipynb    2.6s  ok
+PASS     module_2_embeddings_and_rag/week2_07_context_window_management_plain_english.ipynb    2.7s  ok
+PASS     module_2_embeddings_and_rag/week2_08_embeddings_deep_dive.ipynb    6.2s  ok
+PASS     module_2_embeddings_and_rag/week2_08_embeddings_deep_dive_plain_english.ipynb    4.1s  ok
+PASS     module_2_embeddings_and_rag/week2_09_rag_101_retrieval_systems.ipynb    5.1s  ok
+PASS     module_2_embeddings_and_rag/week2_09_rag_101_retrieval_systems_plain_english.ipynb    3.9s  ok
+PASS     module_3_agents/week3_10_tool_use_ai_agents.ipynb                 1.3s  ok
+PASS     module_3_agents/week3_10_tool_use_ai_agents_plain_english.ipynb    1.7s  ok
+PASS     module_3_agents/week3_11_evaluations_testing_ai_plain_english.ipynb   10.6s  ok
+PASS     module_3_agents/week3_12_guardrails_safety.ipynb                  1.4s  ok
+PASS     module_3_agents/week3_12_guardrails_safety_plain_english.ipynb    1.6s  ok
+PASS     module_3_agents/week3_13_red_teaming_security.ipynb               1.4s  ok
+PASS     module_3_agents/week3_13_red_teaming_security_plain_english.ipynb    1.6s  ok
+PASS     module_4_deployment/week4_14_frontend_ui_streamlit.ipynb          1.5s  ok
+PASS     module_4_deployment/week4_15_deployment_hosting.ipynb             1.5s  ok
+PASS     module_4_deployment/week4_16_pitching_storytelling.ipynb          1.6s  ok
+PASS     module_4_deployment/week4_17_mobile_reality_whatsapp.ipynb        1.5s  ok
+```
+
+**25 of 25 notebooks executed cleanly.**
+
+## 2. Unit tests
+
+```
+...............                                                          [100%]
+```
+
+## 3. Streamlit applications
+
+Each application is started with the Streamlit test harness and
+watched for an exception.
+
+| Application | Result |
+|---|---|
+| `apps/calculator_app.py` | no exception |
+| `apps/chat_app.py` | no exception |
+| `apps/dashboard_app.py` | no exception |
+| `apps/digital_twin_app.py` | no exception |
+| `apps/todo_app.py` | no exception |
+
+## 4. WhatsApp bot
+
+The bot is driven directly, without Twilio, so the behaviour can be
+checked without an account.
+
+| Check | Result |
+|---|---|
+| greeting | Hello! Ask me anything about the course material. |
+| grounded answer | Text processing turns messy raw text into predictable form by cleaning, normalis... |
+| empty message | I did not catch that. Send me a message and I will answer it. |
+| rate limit | That is a lot of messages at once. Give me a minute and try again. |
+| open sessions | 1 |
+
+## 5. Content audit
+
+Every file in the repository is scanned for the strings the brief
+rules out, for Chinese or Japanese characters, and for anything
+shaped like a GitHub token.
+
+**77 files scanned, 0 problems found.**
+

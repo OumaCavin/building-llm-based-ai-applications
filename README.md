@@ -19,8 +19,11 @@ top to bottom on a laptop with no API key and no GPU.
 | `notebooks/module_3_agents/` | Tool use, evaluations, guardrails and red teaming |
 | `notebooks/module_4_deployment/` | Front end, deployment, pitching and the mobile channel |
 | `src/llm_twin/` | The shared package every notebook builds on |
+| `apps/` | The applications the Week 4 exercises build: five Streamlit apps and a WhatsApp bot |
+| `deploy/` | The files a Hugging Face Space needs, plus the deployment guides |
 | `tests/` | Unit tests for the shared package |
 | `tools/execute_notebooks.py` | Runs every notebook and reports the result |
+| `tools/verify.py` | Runs every check in this repository and writes the evidence to `docs/` |
 | `docs/course_map.md` | Which notebook covers which course lesson and task |
 | `docs/verification.md` | The evidence that the notebooks actually run |
 
@@ -98,6 +101,21 @@ To run the unit tests for the shared package:
 python -m pytest
 ```
 
+## Running the applications
+
+```bash
+pip install streamlit
+streamlit run apps/digital_twin_app.py
+```
+
+The five Streamlit applications and the WhatsApp bot are written by the
+Week 4 notebook cells, so running the notebooks regenerates them exactly.
+`apps/README.md` lists each one and how to start it.
+
+The deployment files for a Hugging Face Space are in `deploy/`, with the
+step-by-step walkthrough in `deploy/DEPLOYMENT_GUIDE.md` and the WhatsApp
+notes in `deploy/WHATSAPP_DEPLOYMENT.md`.
+
 ---
 
 ## The shared package
@@ -152,9 +170,11 @@ feat(exercises): complete the LLM anatomy and tokenisation tasks
 
 ## Verification
 
-`docs/verification.md` records the result of running every notebook in this
-repository, with the exact command and the date of the run. `docs/course_map.md`
-maps every course lesson to the notebook that answers it.
+`python tools/verify.py` runs everything in one go: all twenty five
+notebooks, the unit tests, every Streamlit application, the WhatsApp bot and
+a scan of every file for the strings the brief rules out. It writes the
+result to `docs/verification.md`, and `docs/course_map.md` maps every course
+lesson to the notebook that answers it.
 
 Nothing in this repository was reported as working without being executed.
 
