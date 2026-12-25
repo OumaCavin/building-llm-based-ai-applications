@@ -90,6 +90,67 @@ def test_offline_client_answers_arithmetic_in_words():
     assert "four" in answer.lower()
 
 
+def test_offline_client_is_stable_at_a_given_temperature():
+    first = OfflineClient().complete("How do agents work?", temperature=1.2).content
+    second = OfflineClient().complete("How do agents work?", temperature=1.2).content
+    assert first == second
+
+
+def test_offline_client_changes_with_temperature():
+    client = OfflineClient()
+    cold = client.complete("How do agents work?", temperature=0.0).content
+    warm = client.complete("How do agents work?", temperature=1.4).content
+    assert cold != warm
+
+
+def test_offline_client_samples_differ_between_calls_above_zero():
+    client = OfflineClient()
+    prompt = "Suggest a name for a football team in Nairobi"
+    answers = {
+        client.complete(prompt, temperature=1.4).content for _ in range(4)
+    }
+    assert len(answers) > 1
+
+
+def test_offline_client_is_greedy_at_zero_temperature():
+    client = OfflineClient()
+    prompt = "Suggest a name for a football team in Nairobi"
+    first = client.complete(prompt, temperature=0.0).content
+    second = client.complete(prompt, temperature=0.0).content
+    assert first == second
+
+
+def test_offline_client_fills_a_next_field_in_a_few_shot_shape():
+    client = OfflineClient()
+    answer = client.complete(
+        "Examples:\n"
+        "Input: Finished gym, lunch, coffee\n"
+        'Output: {"next":"Work","confidence":0.82}\n'
+        "Input: Dinner, watched TV\n"
+        'Output: {"next":"Sleep","confidence":0.91}\n'
+        "Now:\n"
+        "Input: Finished work, had dinner, now\n"
+        "Output:"
+    ).content
+    payload = json.loads(answer)
+    assert "next" in payload
+    assert payload["next"] in (
+        "Sleep", "Work", "Exercise", "Social", "Leisure",
+    )
+
+
+def test_offline_client_recalls_only_the_name():
+    client = OfflineClient()
+    answer = client.chat(
+        [
+            {"role": "user", "content": "My name is Ama and I play football."},
+            {"role": "user", "content": "What is my name?"},
+        ]
+    ).content
+    assert "Ama" in answer
+    assert "football" not in answer
+
+
 def test_offline_client_answers_from_a_supplied_context():
     client = OfflineClient()
     prompt = (

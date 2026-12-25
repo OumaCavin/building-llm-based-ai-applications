@@ -15,7 +15,9 @@ notebook never has to care whether a key is present.
 
 from __future__ import annotations
 
+import hashlib
 import json
+import random
 import re
 from typing import Any, Dict, List, Optional, Sequence
 
@@ -86,10 +88,10 @@ class ChatClient:
 
 
 _EXAMPLE_MARKERS = re.compile(
-    r"(^|\n)\s*(example|sample|input)\s*\d*\s*[:.\-]", re.IGNORECASE
+    r"(?:^|\n)\s*(?:example|sample|input)\s*\d*\s*[:.\-]", re.IGNORECASE
 )
 _OUTPUT_MARKERS = re.compile(
-    r"(^|\n)\s*(output|answer|response|result)s?\s*\d*\s*[:.\-]", re.IGNORECASE
+    r"(?:^|\n)\s*(?:output|answer|response|result)s?\s*\d*\s*[:.\-]", re.IGNORECASE
 )
 
 
@@ -128,6 +130,10 @@ class OfflineClient(ChatClient):
     ) -> None:
         super().__init__(model=model, temperature=temperature)
         self.kb = knowledge_base or default_knowledge_base()
+        # Counts the calls made with each prompt, so that a sampled answer
+        # varies between calls the way a live model does while staying
+        # reproducible for a given call order.
+        self._call_counts: Dict[Any, int] = {}
 
     def chat(
         self,
@@ -169,8 +175,13 @@ class OfflineClient(ChatClient):
         elif style == "few_shot":
             body = self._few_shot_answer(user_text)
         else:
-            facts = self.kb.search(self._query_text(user_text, system), limit=3)
-            body = self._compose(facts, style, user_text)
+            query = self._query_text(user_text, system)
+            chosen_temperature = self.temperature if temperature is None else temperature
+            facts = self.kb.search(query, limit=3)
+            if style == "default" and chosen_temperature > 0:
+                pool = self.kb.search(query, limit=5)
+                facts = self._sample_facts(pool, user_text, chosen_temperature, 3)
+            body = self._compose(facts, style, user_text, chosen_temperature)
 
         if json_schema is not None:
             body = self._as_json(body, json_schema)
@@ -206,7 +217,8 @@ class OfflineClient(ChatClient):
             return None
         for message in reversed(list(conversation)):
             match = re.search(
-                r"my name is ([A-Za-z][A-Za-z .'-]*)", message.get("content", ""),
+                r"my name is ([A-Za-z][A-Za-z'-]{1,20})(?=\s|[.,!?]|$)",
+                message.get("content", ""),
                 re.IGNORECASE,
             )
             if match:
@@ -280,7 +292,9 @@ class OfflineClient(ChatClient):
             return "numbered"
         return "default"
 
-    def _compose(self, facts: List[Any], style: str, user_text: str) -> str:
+    def _compose(
+        self, facts: List[Any], style: str, user_text: str, temperature: float = 0.0
+    ) -> str:
         if not facts:
             return (
                 "No statement in the local knowledge base matches that question. "
@@ -321,6 +335,43 @@ class OfflineClient(ChatClient):
 
         return " ".join(fact.text for fact in facts)
 
+    def _sample_facts(
+        self, facts: List[Any], user_text: str, temperature: float, count: int
+    ) -> List[Any]:
+        """Pick facts with a seeded, temperature weighted draw.
+
+        At temperature 0 the top facts are always taken, which is what greedy
+        decoding does. Above 0 the draw reaches further down the list, and
+        the seed carries the call index so that repeated calls with the same
+        prompt differ, the way repeated samples from a live model differ.
+        Re-running the same sequence of calls reproduces the same answers.
+        """
+        if not facts or temperature <= 0:
+            return facts[:count]
+
+        rng = random.Random(self._seed(user_text, temperature))
+        # Rank weighted: the best fact still has the highest chance.
+        weights = [1.0 / (index + 1) for index in range(len(facts))]
+        chosen = []
+        pool = list(facts)
+        pool_weights = list(weights)
+        for _ in range(min(count, len(pool))):
+            picked = rng.choices(range(len(pool)), weights=pool_weights, k=1)[0]
+            chosen.append(pool.pop(picked))
+            pool_weights.pop(picked)
+        return chosen
+
+    def _seed(self, user_text: str, temperature: float) -> int:
+        """The seed for one sampled answer."""
+        key = (user_text, round(float(temperature), 4))
+        index = self._call_counts.get(key, 0)
+        self._call_counts[key] = index + 1
+        digest = hashlib.blake2b(
+            (user_text + "|" + repr(key[1]) + "|" + str(index)).encode("utf-8"),
+            digest_size=8,
+        ).hexdigest()
+        return int(digest, 16)
+
     @staticmethod
     def _requested_keys(user_text: str) -> List[str]:
         """Read the key names out of a prompt that asks for JSON."""
@@ -344,12 +395,15 @@ class OfflineClient(ChatClient):
     def _few_shot_answer(self, user_text: str) -> str:
         """Mirror the shape of the worked examples in the prompt."""
         blocks = re.split(
-            r"(?=\n\s*(?:example|sample|input)\s*\d*)", user_text
+            r"(?=\n\s*(?:example|sample|input)\s*\d*)",
+            user_text,
+            flags=re.IGNORECASE,
         )
         template = None
         for block in blocks:
             if _OUTPUT_MARKERS.search(block):
                 template = block
+                break
         if template is None:
             facts = self.kb.search(self._query_text(user_text, ""), 3)
             return self._compose(facts, "default", user_text)
@@ -365,6 +419,23 @@ class OfflineClient(ChatClient):
         filled = shape.replace("{topic}", topic).replace(
             "{answer}", facts[0].text if facts else topic
         )
+
+        # A JSON shape with a "next" field is a prediction, so fill it from
+        # the activity model rather than repeating the example.
+        stripped = filled.strip()
+        if stripped.startswith("{"):
+            try:
+                payload = json.loads(stripped)
+            except ValueError:
+                payload = None
+            if isinstance(payload, dict) and "next" in payload:
+                from .twins import predict_next_activity
+
+                label, confidence = predict_next_activity(user_text)
+                payload["next"] = label
+                if "confidence" in payload:
+                    payload["confidence"] = round(confidence, 2)
+                return json.dumps(payload)
         return filled
 
     @staticmethod

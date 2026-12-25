@@ -226,6 +226,43 @@ KB_FACTS: Tuple[Fact, ...] = (
         "pitch", "demo", "narrative", "audience",
     ),
     _fact(
+        "creative writing",
+        "A good short name is easy to say, easy to remember and connected to "
+        "what the team is about.",
+        "name", "suggest", "creative", "team", "brand",
+    ),
+    _fact(
+        "branding",
+        "A brand name should say what the thing is and still sound good said "
+        "out loud to a stranger.",
+        "brand", "name", "logo", "team", "identity",
+    ),
+    _fact(
+        "audience",
+        "An audience is who the message is for, and the same idea lands "
+        "differently with a team, a customer or a regulator.",
+        "audience", "customer", "stakeholder", "team",
+    ),
+    _fact(
+        "football",
+        "Football is played by two teams of eleven players on a pitch, and "
+        "training usually mixes drills with small-sided matches.",
+        "football", "soccer", "team", "training", "pitch",
+    ),
+    _fact(
+        "planning",
+        "A plan needs a start time, one main activity and something to eat, "
+        "with room to rest between them.",
+        "plan", "schedule", "weekend", "agenda",
+    ),
+    _fact(
+        "temperature",
+        "A low temperature makes a model take the safest continuation every "
+        "time, and a high temperature lets it reach further from the most "
+        "likely answer.",
+        "temperature", "randomness", "sampling", "variety",
+    ),
+    _fact(
         "messaging",
         "Messaging platforms are where people already are, so a useful assistant "
         "often meets them in a chat window rather than a dashboard.",
