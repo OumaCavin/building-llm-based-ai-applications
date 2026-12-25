@@ -1,3 +1,19 @@
+[![CI](https://github.com/OumaCavin/building-llm-based-ai-applications/actions/workflows/ci.yml/badge.svg)](https://github.com/OumaCavin/building-llm-based-ai-applications/actions/workflows/ci.yml)
+[![Deploy to the Space](https://github.com/OumaCavin/building-llm-based-ai-applications/actions/workflows/deploy-hf-space.yml/badge.svg)](https://github.com/OumaCavin/building-llm-based-ai-applications/actions/workflows/deploy-hf-space.yml)
+[![Python](https://img.shields.io/badge/python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/streamlit-1.69.0-FF4B3B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Flask](https://img.shields.io/badge/flask-3.x-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![NumPy](https://img.shields.io/badge/numpy-2.x-013243?logo=numpy&logoColor=white)](https://numpy.org/)
+[![pandas](https://img.shields.io/badge/pandas-2.x-150663?logo=pandas&logoColor=white)](https://pandas.pydata.org/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.x-F7931E?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
+[![Jupyter](https://img.shields.io/badge/jupyter-notebooks-F37626?logo=jupyter&logoColor=white)](https://jupyter.org/)
+[![pytest](https://img.shields.io/badge/pytest-87%20passing-3B8F3B?logo=pytest&logoColor=white)](https://pytest.org/)
+[![Docker](https://img.shields.io/badge/docker-8%20platforms-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![Groq](https://img.shields.io/badge/groq-API-F55036?logo=groq&logoColor=white)](https://groq.com/)
+[![OpenAI](https://img.shields.io/badge/openai-compatible-412991?logo=openai&logoColor=white)](https://platform.openai.com/)
+[![Hugging Face](https://img.shields.io/badge/hugging%20face-Spaces-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/spaces)
+[![Licence](https://img.shields.io/badge/licence-MIT-brightgreen.svg)](LICENSE)
+
 # Building LLM-based AI Applications
 
 Coursework for **Building LLM-based AI Applications**, completed end to end by
@@ -7,6 +23,76 @@ Nairobi, Kenya).
 Every exercise in the course notes has a worked answer in this repository. The
 notebooks are grouped the way the course is grouped, and each one runs from
 top to bottom on a laptop with no API key and no GPU.
+
+---
+
+## The applications
+
+The Week 4 exercises produce five working applications and a WhatsApp bot.
+Every image below was captured from the running application by
+`tools/capture_screenshots.py`, which starts the app in a browser and
+photographs it.
+
+### Digital twin
+
+The capstone. Retrieval grounds the answer, the agent calls a tool when the
+question needs one, and the guardrails screen the question on the way in and
+the answer on the way out.
+
+![The digital twin application answering a question about RAG](docs/screenshots/digital_twin.png)
+
+### Digital twin calling a tool
+
+The same application, asked a question that needs a calculation. The agent
+calls the calculator tool and the twin answers with the result.
+
+![The digital twin application answering an arithmetic question](docs/screenshots/digital_twin_tool.png)
+
+### Dashboard
+
+Three metrics, three tabs, a sidebar of filters and an expander for the
+details behind the numbers.
+
+![The dashboard application with three metrics and three tabs](docs/screenshots/dashboard.png)
+
+### Chat
+
+Each message carries a timestamp and the history is cleared from the sidebar.
+
+![The chat application with one exchange](docs/screenshots/chat.png)
+
+### Todo list
+
+The list survives a rerun because it lives in the session state, which is the
+point of the exercise.
+
+![The todo application with one task on the list](docs/screenshots/todo.png)
+
+### Calculator
+
+Two numbers, an operation and a button. Dividing by zero is reported in the
+interface rather than raised as an exception.
+
+![The calculator application with the result of a multiplication](docs/screenshots/calculator.png)
+
+The full gallery is in [`docs/screenshots.md`](docs/screenshots.md).
+
+---
+
+## Technology
+
+| Layer | What is used | Where |
+|---|---|---|
+| Language | Python 3.11 | everywhere |
+| Interface | Streamlit 1.69 | `apps/` |
+| Web hook | Flask | `apps/whatsapp_bot.py` |
+| Packaging | Docker, Docker Compose | `Dockerfile`, `docker-compose.yml` |
+| Cloud | Hugging Face Spaces, Streamlit Community Cloud, Render, Railway, Fly.io, Google Cloud Run, AWS Copilot, Azure Container Apps | `deploy/`, `render.yaml`, `railway.toml`, `fly.toml` |
+| Notebooks | Jupyter, nbclient | `notebooks/` |
+| Data | NumPy, pandas, scikit-learn | `src/llm_twin/`, the notebooks |
+| Models | Groq and OpenAI compatible endpoints, with a deterministic offline engine as the default | `src/llm_twin/providers.py` |
+| Tests | pytest | `tests/` |
+| Pipeline | GitHub Actions | `.github/workflows/` |
 
 ---
 
@@ -20,11 +106,17 @@ top to bottom on a laptop with no API key and no GPU.
 | `notebooks/module_4_deployment/` | Front end, deployment, pitching and the mobile channel |
 | `src/llm_twin/` | The shared package every notebook builds on |
 | `apps/` | The applications the Week 4 exercises build: five Streamlit apps and a WhatsApp bot |
-| `deploy/` | The files a Hugging Face Space needs, plus the deployment guides |
+| `deploy/` | The Space files and the per-platform deployment guides |
 | `tests/` | Unit tests for the shared package |
 | `tools/execute_notebooks.py` | Runs every notebook and reports the result |
 | `tools/verify.py` | Runs every check in this repository and writes the evidence to `docs/` |
+| `tools/capture_screenshots.py` | Starts each application in a browser and photographs it |
+| `tools/audit.py` | Scans every file for the blocked strings, for Chinese characters and for tokens |
+| `tools/check_deployment.py` | Checks that every deployment file is present and parses |
+| `tools/prepare_space.py` | Assembles the folder that is uploaded to the Space |
 | `docs/course_map.md` | Which notebook covers which course lesson and task |
+| `docs/deployment.md` | The full deployment guide, local and cloud |
+| `docs/screenshots.md` | The screenshot gallery and how to refresh it |
 | `docs/verification.md` | The evidence that the notebooks actually run |
 
 Each module folder holds two kinds of notebook where the course offers both:
@@ -101,20 +193,75 @@ To run the unit tests for the shared package:
 python -m pytest
 ```
 
-## Running the applications
+## Running the applications locally
+
+Four ways, all of them from the same source.
 
 ```bash
-pip install streamlit
-streamlit run apps/digital_twin_app.py
+# 1. straight from Python
+pip install -r requirements-app.txt && pip install -e .
+streamlit run apps/digital_twin_app.py            # http://localhost:8501
+
+# 2. the helper scripts
+./scripts/setup.sh && ./scripts/run_local.sh       # http://localhost:8501
+
+# 3. one container
+docker build -t llm-twin . && docker run -p 8501:8501 llm-twin
+
+# 4. every application at once
+docker compose up --build                          # 8501, 8502, 5000
 ```
 
-The five Streamlit applications and the WhatsApp bot are written by the
-Week 4 notebook cells, so running the notebooks regenerates them exactly.
-`apps/README.md` lists each one and how to start it.
+The WhatsApp bot is one command, and it needs a tunnel so that Twilio can
+reach it:
 
-The deployment files for a Hugging Face Space are in `deploy/`, with the
-step-by-step walkthrough in `deploy/DEPLOYMENT_GUIDE.md` and the WhatsApp
-notes in `deploy/WHATSAPP_DEPLOYMENT.md`.
+```bash
+./scripts/run_bot.sh                              # http://localhost:5000
+ngrok http 5000
+```
+
+`make help` lists every target. The five Streamlit applications and the
+WhatsApp bot are written by the Week 4 notebook cells, so running the
+notebooks regenerates them exactly. `apps/README.md` lists each one.
+
+---
+
+## Deployment
+
+One container image serves every platform. It decides what to run from three
+environment variables, `APP_MODE`, `APP_PATH` and `PORT`, and
+`scripts/entrypoint.sh` is the start command everywhere.
+
+| Where | How it is deployed | Configuration |
+|---|---|---|
+| Local machine | `docker compose up --build` | `docker-compose.yml` |
+| [Hugging Face Spaces](https://huggingface.co/spaces) | the CI workflow, or `tools/publish_space.py` | `deploy/`, `tools/prepare_space.py` |
+| [Streamlit Community Cloud](https://share.streamlit.io) | the dashboard, pointing at `apps/digital_twin_app.py` | the repository as it stands |
+| [Render](https://render.com) | connect the repository, the blueprint creates both services | `render.yaml` |
+| [Railway](https://railway.app) | `railway up` | `railway.toml`, `Procfile` |
+| [Fly.io](https://fly.io) | `fly deploy` | `fly.toml` |
+| [Google Cloud Run](https://cloud.google.com/run) | `gcloud run deploy` | `deploy/gcloud/` |
+| [AWS](https://aws.amazon.com) | `copilot svc deploy` | `deploy/aws/copilot/` |
+| [Azure](https://azure.microsoft.com) | `azd up` | `deploy/azure/` |
+
+No API key is needed to deploy any of them. Without one the applications
+fall back to the offline engine, so a deployment always comes up and always
+answers. The full walkthrough of every platform, with the secrets and the
+cost, is in [`docs/deployment.md`](docs/deployment.md).
+
+## The pipeline
+
+Two GitHub Actions workflows live in `.github/workflows/`.
+
+| Workflow | What it does |
+|---|---|
+| `ci.yml` | runs the unit tests, executes all 25 notebooks, scans every file for blocked strings, Chinese characters and tokens, and checks that every deployment file is present and parses |
+| `deploy-hf-space.yml` | assembles the Space folder and publishes it to the Hugging Face Space |
+
+The Space workflow needs two repository secrets, `HF_TOKEN` and
+`HF_SPACE_ID`, and does nothing without them. Add them under **Settings,
+Secrets and variables, Actions** and every push to `main` publishes the
+Space.
 
 ---
 
@@ -171,10 +318,11 @@ feat(exercises): complete the LLM anatomy and tokenisation tasks
 ## Verification
 
 `python tools/verify.py` runs everything in one go: all twenty five
-notebooks, the unit tests, every Streamlit application, the WhatsApp bot and
-a scan of every file for the strings the brief rules out. It writes the
-result to `docs/verification.md`, and `docs/course_map.md` maps every course
-lesson to the notebook that answers it.
+notebooks, the unit tests, every Streamlit application, the WhatsApp bot, the
+deployment matrix and a scan of every file for the strings the brief rules
+out. It writes the result to `docs/verification.md`, and
+`docs/course_map.md` maps every course lesson to the notebook that answers
+it.
 
 Nothing in this repository was reported as working without being executed.
 
