@@ -39,6 +39,11 @@ from check_deployment import (  # noqa: E402
     check_toml,
     check_yaml,
 )
+from check_prompts import (  # noqa: E402
+    check_index,
+    check_placeholders,
+    check_sections,
+)
 
 
 def run(command, cwd=ROOT):
@@ -122,6 +127,15 @@ def check_deployment():
     return groups
 
 
+def check_prompt_library():
+    """Check that the prompt library is complete and self-consistent."""
+    return {
+        "sections": check_sections(),
+        "placeholders": check_placeholders(),
+        "index": check_index(),
+    }
+
+
 def check_screenshots():
     """Check that every screenshot exists and holds a real image."""
     results = []
@@ -174,6 +188,11 @@ def main():
     shots = check_screenshots()
     for name, size, verdict in shots:
         print("  ", name, size, verdict)
+
+    print("8. prompt library")
+    prompts = check_prompt_library()
+    for name, found in prompts.items():
+        print("  ", name, "ok" if not found else found)
 
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
@@ -282,6 +301,23 @@ def main():
     )
     for name, size, verdict in shots:
         out.append("| `%s` | %d bytes | %s |" % (name, size, verdict))
+    out.extend(
+        [
+            "",
+            "## 8. Prompt library",
+            "",
+            "The prompts that produced this repository are checked for the",
+            "sections they need and for placeholders that are used but never",
+            "declared, because a typo in a placeholder name fails quietly.",
+            "",
+            "| Check | Result |",
+            "|---|---|",
+        ]
+    )
+    for name, found in prompts.items():
+        out.append(
+            "| %s | %s |" % (name, "ok" if not found else ", ".join(found))
+        )
     out.extend(["", ""])
     for problem in problems:
         out.append("* %s" % problem)

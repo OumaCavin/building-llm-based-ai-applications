@@ -59,8 +59,8 @@ jobs:
       - name: Scan for blocked strings, Chinese characters and tokens
         run: python tools/audit.py .
 
-  deployment:
-    name: Deployment configuration
+  configuration:
+    name: Configuration
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -72,3 +72,5 @@ jobs:
           python -m pip install --upgrade pip
           pip install pyyaml
           python tools/check_deployment.py
+      - name: Check the prompt library is complete and self-consistent
+        run: python tools/check_prompts.py

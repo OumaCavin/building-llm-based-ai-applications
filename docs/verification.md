@@ -10,37 +10,37 @@ Run everything again with:
 python tools/verify.py
 ```
 
-Last run: **2026-12-25 23:27 UTC**
+Last run: **2026-12-25 23:41 UTC**
 
 ## 1. Notebooks
 
 ```
 PASS     end_to_end_colab.ipynb                                            2.5s  ok
-PASS     module_1_llm_foundations/01_probability_neural_networks.ipynb     6.1s  ok
-PASS     module_1_llm_foundations/01_probability_neural_networks_plain_english.ipynb    5.8s  ok
-PASS     module_1_llm_foundations/02_llm_architecture_anatomy.ipynb        7.6s  ok
+PASS     module_1_llm_foundations/01_probability_neural_networks.ipynb     6.5s  ok
+PASS     module_1_llm_foundations/01_probability_neural_networks_plain_english.ipynb    5.6s  ok
+PASS     module_1_llm_foundations/02_llm_architecture_anatomy.ipynb        7.4s  ok
 PASS     module_1_llm_foundations/03_transformer_attention.ipynb           5.6s  ok
-PASS     module_1_llm_foundations/04_prompting_techniques.ipynb            2.5s  ok
-PASS     module_1_llm_foundations/04_prompting_techniques_plain_english.ipynb    3.5s  ok
+PASS     module_1_llm_foundations/04_prompting_techniques.ipynb            2.3s  ok
+PASS     module_1_llm_foundations/04_prompting_techniques_plain_english.ipynb    3.2s  ok
 PASS     module_1_llm_foundations/universal_api_components.ipynb           1.5s  ok
 PASS     module_2_embeddings_and_rag/week2_06_string_surgery_text_processing.ipynb    3.3s  ok
-PASS     module_2_embeddings_and_rag/week2_06_string_surgery_text_processing_plain_english.ipynb    2.9s  ok
-PASS     module_2_embeddings_and_rag/week2_07_context_window_management_plain_english.ipynb    2.7s  ok
-PASS     module_2_embeddings_and_rag/week2_08_embeddings_deep_dive.ipynb    6.6s  ok
-PASS     module_2_embeddings_and_rag/week2_08_embeddings_deep_dive_plain_english.ipynb    4.5s  ok
-PASS     module_2_embeddings_and_rag/week2_09_rag_101_retrieval_systems.ipynb    5.0s  ok
-PASS     module_2_embeddings_and_rag/week2_09_rag_101_retrieval_systems_plain_english.ipynb    4.1s  ok
+PASS     module_2_embeddings_and_rag/week2_06_string_surgery_text_processing_plain_english.ipynb    2.6s  ok
+PASS     module_2_embeddings_and_rag/week2_07_context_window_management_plain_english.ipynb    2.6s  ok
+PASS     module_2_embeddings_and_rag/week2_08_embeddings_deep_dive.ipynb    6.5s  ok
+PASS     module_2_embeddings_and_rag/week2_08_embeddings_deep_dive_plain_english.ipynb    4.2s  ok
+PASS     module_2_embeddings_and_rag/week2_09_rag_101_retrieval_systems.ipynb    5.1s  ok
+PASS     module_2_embeddings_and_rag/week2_09_rag_101_retrieval_systems_plain_english.ipynb    2.9s  ok
 PASS     module_3_agents/week3_10_tool_use_ai_agents.ipynb                 1.4s  ok
-PASS     module_3_agents/week3_10_tool_use_ai_agents_plain_english.ipynb    1.8s  ok
-PASS     module_3_agents/week3_11_evaluations_testing_ai_plain_english.ipynb   10.5s  ok
+PASS     module_3_agents/week3_10_tool_use_ai_agents_plain_english.ipynb    1.7s  ok
+PASS     module_3_agents/week3_11_evaluations_testing_ai_plain_english.ipynb   10.6s  ok
 PASS     module_3_agents/week3_12_guardrails_safety.ipynb                  1.4s  ok
-PASS     module_3_agents/week3_12_guardrails_safety_plain_english.ipynb    1.9s  ok
-PASS     module_3_agents/week3_13_red_teaming_security.ipynb               1.5s  ok
+PASS     module_3_agents/week3_12_guardrails_safety_plain_english.ipynb    2.0s  ok
+PASS     module_3_agents/week3_13_red_teaming_security.ipynb               1.4s  ok
 PASS     module_3_agents/week3_13_red_teaming_security_plain_english.ipynb    1.7s  ok
 PASS     module_4_deployment/week4_14_frontend_ui_streamlit.ipynb          1.5s  ok
 PASS     module_4_deployment/week4_15_deployment_hosting.ipynb             1.6s  ok
-PASS     module_4_deployment/week4_16_pitching_storytelling.ipynb          1.4s  ok
-PASS     module_4_deployment/week4_17_mobile_reality_whatsapp.ipynb        1.7s  ok
+PASS     module_4_deployment/week4_16_pitching_storytelling.ipynb          1.5s  ok
+PASS     module_4_deployment/week4_17_mobile_reality_whatsapp.ipynb        1.8s  ok
 ```
 
 **26 of 26 notebooks executed cleanly.**
@@ -83,7 +83,7 @@ Every file in the repository is scanned for the strings the brief
 rules out, for Chinese or Japanese characters, and for anything
 shaped like a GitHub token.
 
-**116 files scanned, 6 skipped as binary, 0 problems found.**
+**133 files scanned, 6 skipped as binary, 0 problems found.**
 
 ## 6. Deployment matrix
 
@@ -113,5 +113,17 @@ by `tools/capture_screenshots.py`.
 | `docs/screenshots/chat.png` | 29955 bytes | ok |
 | `docs/screenshots/dashboard.png` | 35946 bytes | ok |
 | `docs/screenshots/digital_twin.png` | 53126 bytes | ok |
+
+## 8. Prompt library
+
+The prompts that produced this repository are checked for the
+sections they need and for placeholders that are used but never
+declared, because a typo in a placeholder name fails quietly.
+
+| Check | Result |
+|---|---|
+| sections | ok |
+| placeholders | ok |
+| index | ok |
 
 
