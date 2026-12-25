@@ -19,6 +19,23 @@ pip install streamlit
 streamlit run apps/digital_twin_app.py
 ```
 
+Or from the repository, which also installs the shared package:
+
+```bash
+./scripts/setup.sh
+./scripts/run_local.sh                      # the digital twin on port 8501
+./scripts/run_local.sh apps/chat_app.py 8502
+```
+
+Or in a container, with every application at once:
+
+```bash
+docker compose up --build                   # 8501, 8502 and 5000
+```
+
+The screenshots in `../docs/screenshots.md` were captured from these exact
+applications by `../tools/capture_screenshots.py`.
+
 ## Run the WhatsApp bot
 
 ```bash
