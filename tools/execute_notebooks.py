@@ -88,14 +88,21 @@ def run_notebook(path: Path, timeout: int, write_dir: Path = None) -> Tuple[bool
     return True, "ok", time.time() - started
 
 
-def write_executed(path: Path, notebook, write_dir: Path) -> None:
-    """Save the executed copy, keeping the folder structure."""
+def write_executed(path: Path, notebook, target: Path) -> None:
+    """Save the executed copy.
+
+    When target is a directory the folder structure is kept, otherwise the
+    notebook is written to that exact file, which is how the in-place mode
+    works.
+    """
     import nbformat
 
-    relative = path.relative_to(NOTEBOOKS_ROOT)
-    target = write_dir / relative
-    target.parent.mkdir(parents=True, exist_ok=True)
-    nbformat.write(notebook, str(target))
+    if target.is_dir() or not target.suffix:
+        destination = target / path.relative_to(NOTEBOOKS_ROOT)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+    else:
+        destination = target
+    nbformat.write(notebook, str(destination))
 
 
 def main(argv: Sequence[str] = ()) -> int:
@@ -104,6 +111,11 @@ def main(argv: Sequence[str] = ()) -> int:
     parser.add_argument("--only", default="", help="only run notebooks whose path matches")
     parser.add_argument("--timeout", type=int, default=300)
     parser.add_argument("--write", default="", help="folder to save executed notebooks into")
+    parser.add_argument(
+        "--in-place",
+        action="store_true",
+        help="save the executed notebook back over the original file",
+    )
     args = parser.parse_args(argv)
 
     notebooks_root = Path(args.notebooks_dir).resolve()
@@ -117,7 +129,8 @@ def main(argv: Sequence[str] = ()) -> int:
     results = []
     for path in paths:
         relative = path.relative_to(notebooks_root)
-        ok, message, seconds = run_notebook(path, args.timeout, write_dir)
+        target = path if args.in_place else write_dir
+        ok, message, seconds = run_notebook(path, args.timeout, target if target else None)
         results.append((relative, ok, message, seconds))
         print("%-8s %-62s %6.1fs  %s" % ("PASS" if ok else "FAIL", relative, seconds, message))
 
