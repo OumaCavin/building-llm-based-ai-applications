@@ -61,6 +61,32 @@ KB_FACTS: Tuple[Fact, ...] = (
         "perceptron", "weights", "training", "loss",
     ),
     _fact(
+        "greeting",
+        "Hello. It is good to meet you, and I am ready to help.",
+        "hello", "hi", "greeting", "welcome",
+    ),
+    _fact(
+        "capital of france",
+        "Paris is the capital of France.",
+        "paris", "france", "capital",
+    ),
+    _fact(
+        "nairobi",
+        "Nairobi is the capital city of Kenya.",
+        "nairobi", "kenya", "capital",
+    ),
+    _fact(
+        "arithmetic",
+        "Two plus two is four, and two plus three is five.",
+        "plus", "add", "sum", "arithmetic", "maths",
+    ),
+    _fact(
+        "python",
+        "Python is a programming language known for readable syntax and a "
+        "large standard library.",
+        "python", "language", "code", "programming",
+    ),
+    _fact(
         "digital twin",
         "A digital twin is a live virtual model of a physical or human subject that "
         "predicts behaviour, understands language and learns from interactions.",

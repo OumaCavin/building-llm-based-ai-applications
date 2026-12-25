@@ -51,6 +51,45 @@ def test_offline_client_produces_json_when_asked():
     assert "digital twin" in payload["answer"].lower()
 
 
+def test_offline_client_uses_the_keys_named_in_the_prompt():
+    client = OfflineClient()
+    answer = client.complete(
+        'Answer as JSON with the keys "summary" and "next_step". '
+        "What is a digital twin?"
+    ).content
+    payload = json.loads(answer)
+    assert sorted(payload) == ["next_step", "summary"]
+    assert "digital twin" in payload["summary"].lower()
+
+
+def test_offline_client_returns_prose_when_no_format_is_requested():
+    client = OfflineClient()
+    answer = client.complete("What is a digital twin?").content
+    assert not answer.lstrip().startswith("{")
+
+
+def test_offline_client_recalls_a_name_from_an_earlier_turn():
+    client = OfflineClient()
+    answer = client.chat(
+        [
+            {"role": "user", "content": "My name is Alex."},
+            {"role": "assistant", "content": "Hello Alex!"},
+            {"role": "user", "content": "What is my name?"},
+        ]
+    ).content
+    assert "Alex" in answer
+
+
+def test_offline_client_answers_a_general_question():
+    answer = OfflineClient().complete("What is the capital of France?").content
+    assert "Paris" in answer
+
+
+def test_offline_client_answers_arithmetic_in_words():
+    answer = OfflineClient().complete("What is two plus two?").content
+    assert "four" in answer.lower()
+
+
 def test_offline_client_answers_from_a_supplied_context():
     client = OfflineClient()
     prompt = (

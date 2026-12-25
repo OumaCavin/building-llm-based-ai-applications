@@ -141,6 +141,24 @@ class OfflineClient(ChatClient):
         user_text = self._last_user(conversation)
         style = self._detect_style(user_text, system)
 
+        recalled = self._recall_from_turns(conversation, user_text)
+        if recalled:
+            body = "Your name is %s." % recalled
+            return ChatResponse(
+                content=body,
+                model=model or self.model,
+                provider=self.provider,
+                prompt_tokens=self._count(system) + sum(
+                    self._count(message.get("content", "")) for message in conversation
+                ),
+                completion_tokens=self._count(body),
+                total_tokens=self._count(system)
+                + sum(
+                    self._count(message.get("content", "")) for message in conversation
+                )
+                + self._count(body),
+            )
+
         passages = self._extract_context(user_text)
         if passages:
             # A grounded prompt already carries its own evidence, so answer
@@ -172,6 +190,28 @@ class OfflineClient(ChatClient):
             completion_tokens=completion_tokens,
             total_tokens=prompt_tokens + completion_tokens,
         )
+
+    @staticmethod
+    def _recall_from_turns(
+        conversation: Sequence[Dict[str, str]], user_text: str
+    ) -> Optional[str]:
+        """Answer a direct question about something said earlier.
+
+        The offline engine keeps no state of its own, so this works the way
+        a real chat API does: the whole conversation is sent every time and
+        the answer is read out of the earlier turns.
+        """
+        lowered = (user_text or "").lower()
+        if "my name" not in lowered and "who am i" not in lowered:
+            return None
+        for message in reversed(list(conversation)):
+            match = re.search(
+                r"my name is ([A-Za-z][A-Za-z .'-]*)", message.get("content", ""),
+                re.IGNORECASE,
+            )
+            if match:
+                return match.group(1).strip(" .")
+        return None
 
     @staticmethod
     def _extract_context(user_text: str) -> List[str]:
@@ -267,7 +307,28 @@ class OfflineClient(ChatClient):
             )
             return header + "\n" + body
 
+        if style == "json":
+            keys = self._requested_keys(user_text) or ["answer"]
+            payload: Dict[str, Any] = {}
+            for index, name in enumerate(keys):
+                if index == 0:
+                    payload[name] = facts[0].text
+                elif len(facts) > 1:
+                    payload[name] = " ".join(fact.text for fact in facts[1:])
+                else:
+                    payload[name] = facts[0].text
+            return json.dumps(payload, indent=2, ensure_ascii=False)
+
         return " ".join(fact.text for fact in facts)
+
+    @staticmethod
+    def _requested_keys(user_text: str) -> List[str]:
+        """Read the key names out of a prompt that asks for JSON."""
+        keys: List[str] = []
+        for candidate in re.findall(r"['\"]([A-Za-z_][A-Za-z0-9_]*)['\"]", user_text):
+            if candidate not in keys:
+                keys.append(candidate)
+        return keys
 
     @staticmethod
     def _requested_count(user_text: str) -> int:
