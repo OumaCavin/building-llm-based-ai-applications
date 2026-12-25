@@ -1,0 +1,17 @@
+# Settings for the deployed Space.
+
+[theme]
+primaryColor = "#2F6FEB"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F0F2F6"
+textColor = "#1F2933"
+font = "sans serif"
+
+[server]
+# Keep the instance small, because the free tier has a small CPU allowance.
+maxUploadSize = 5
+enableCORS = true
+enableXsrfProtection = true
+
+[browser]
+gatherUsageStats = false

@@ -1,0 +1,5 @@
+# Dependencies for the Hugging Face Space.
+# Every package the app imports has to be listed here, with a pinned
+# version, because the Space builds from this file alone.
+streamlit==1.69.0
+requests==2.34.2
