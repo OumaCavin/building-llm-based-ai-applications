@@ -31,6 +31,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from audit import scan_repository  # noqa: E402
 from check_deployment import (  # noqa: E402
     EXPECTED,
+    PLATFORMS,
     SCREENSHOTS,
     check_makefile,
     check_present,
@@ -268,7 +269,7 @@ def main():
         [
             "",
             "**%d deployment files across %d platforms.**"
-            % (len(EXPECTED), len(set(EXPECTED.values()))),
+            % (len(EXPECTED), len(PLATFORMS)),
             "",
             "## 7. Screenshots",
             "",
