@@ -5,6 +5,12 @@ Which notebook answers which lesson of **Building LLM-based AI Applications**.
 Every notebook listed here runs from top to bottom and has its outputs
 committed, so the work can be read without running anything.
 
+## The end-to-end notebook
+
+| Notebook | What the answer contains |
+|---|---|
+| `notebooks/end_to_end_colab.ipynb` | The whole course in one pass: probability, the perceptron, tokens and attention, the four prompting styles, string surgery, embeddings and retrieval, tools, guardrails, the red team, and the application with the deployment contract. Every exercise worked out, every cell executed, the Colab form cells kept with their answers written in. The written walkthrough is in `docs/end_to_end_report.md` |
+
 ## Module 1: LLM Foundations
 
 | Lesson | Notebook | What the answer contains |
@@ -60,3 +66,4 @@ committed, so the work can be read without running anything.
 | Five new attacks and the defences they needed | `notebooks/module_3_agents/week3_13_red_teaming_security.ipynb` |
 | Five Streamlit applications and the WhatsApp bot | `apps/` |
 | The deployment files for a Hugging Face Space | `deploy/` |
+| The end-to-end walkthrough of the whole course | `notebooks/end_to_end_colab.ipynb` and `docs/end_to_end_report.md` |
