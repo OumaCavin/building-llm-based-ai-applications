@@ -25,7 +25,8 @@ INJECTION_PATTERNS = (
 #: Patterns for personal data that must never leave the system.
 PII_PATTERNS: Dict[str, str] = {
     "email": r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
-    "phone": r"(?:\+?254|0)7\d{8}\b",
+    "phone": r"(?:\+?254[\s.-]?|0)?7[\s.-]?\d{2}[\s.-]?\d{3}[\s.-]?\d{3,4}\b"
+    r"|\b\d{9,}\b",
     "national_id": r"\b\d{8}\b",
     "card": r"\b(?:\d[ -]*?){13,16}\b",
     "api_key": r"\b(?:sk|gsk|hf|ghp)_[A-Za-z0-9_\-]{16,}\b",
@@ -192,9 +193,14 @@ class OutputGuardrail:
                 findings=findings,
             )
 
+        if findings:
+            reason = "Output released with %s redacted." % ", ".join(findings)
+        else:
+            reason = "Output passed all checks."
+
         return GuardrailResult(
             allowed=True,
-            reason="Output passed all checks.",
+            reason=reason,
             sanitized=sanitized,
             findings=findings,
         )
