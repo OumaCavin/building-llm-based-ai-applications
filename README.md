@@ -7,7 +7,8 @@
 [![pandas](https://img.shields.io/badge/pandas-2.x-150663?logo=pandas&logoColor=white)](https://pandas.pydata.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.x-F7931E?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
 [![Jupyter](https://img.shields.io/badge/jupyter-notebooks-F37626?logo=jupyter&logoColor=white)](https://jupyter.org/)
-[![pytest](https://img.shields.io/badge/pytest-87%20passing-3B8F3B?logo=pytest&logoColor=white)](https://pytest.org/)
+[![pytest](https://img.shields.io/badge/pytest-95%20passing-3B8F3B?logo=pytest&logoColor=white)](https://pytest.org/)
+[![notebooks](https://img.shields.io/badge/notebooks-26%20executed-FFD43B?logo=jupyter&logoColor=white)](notebooks/)
 [![Docker](https://img.shields.io/badge/docker-8%20platforms-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![Groq](https://img.shields.io/badge/groq-API-F55036?logo=groq&logoColor=white)](https://groq.com/)
 [![OpenAI](https://img.shields.io/badge/openai-compatible-412991?logo=openai&logoColor=white)](https://platform.openai.com/)
@@ -79,6 +80,22 @@ The full gallery is in [`docs/screenshots.md`](docs/screenshots.md).
 
 ---
 
+## The end-to-end notebook
+
+One notebook runs the whole course in a single pass: probability, the
+perceptron, tokens and attention, the four prompting styles, string surgery,
+embeddings and retrieval, tools, guardrails, the red team, and finally the
+application and the deployment contract. Every exercise is worked out, every
+cell is executed, and the Colab form cells are kept with their answers
+written in.
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/OumaCavin/building-llm-based-ai-applications/blob/main/notebooks/end_to_end_colab.ipynb)
+
+The written walkthrough, with what each stage produced when it ran, is in
+[`docs/end_to_end_report.md`](docs/end_to_end_report.md).
+
+---
+
 ## Technology
 
 | Layer | What is used | Where |
@@ -104,6 +121,7 @@ The full gallery is in [`docs/screenshots.md`](docs/screenshots.md).
 | `notebooks/module_2_embeddings_and_rag/` | String surgery, context windows, embeddings and retrieval-augmented generation |
 | `notebooks/module_3_agents/` | Tool use, evaluations, guardrails and red teaming |
 | `notebooks/module_4_deployment/` | Front end, deployment, pitching and the mobile channel |
+| `notebooks/end_to_end_colab.ipynb` | The whole course in one pass, worked out and executed, ready to open in Colab |
 | `src/llm_twin/` | The shared package every notebook builds on |
 | `apps/` | The applications the Week 4 exercises build: five Streamlit apps and a WhatsApp bot |
 | `deploy/` | The Space files and the per-platform deployment guides |
@@ -116,6 +134,7 @@ The full gallery is in [`docs/screenshots.md`](docs/screenshots.md).
 | `tools/prepare_space.py` | Assembles the folder that is uploaded to the Space |
 | `docs/course_map.md` | Which notebook covers which course lesson and task |
 | `docs/deployment.md` | The full deployment guide, local and cloud |
+| `docs/end_to_end_report.md` | The written walkthrough of the end-to-end notebook |
 | `docs/screenshots.md` | The screenshot gallery and how to refresh it |
 | `docs/verification.md` | The evidence that the notebooks actually run |
 
@@ -255,7 +274,7 @@ Two GitHub Actions workflows live in `.github/workflows/`.
 
 | Workflow | What it does |
 |---|---|
-| `ci.yml` | runs the unit tests, executes all 25 notebooks, scans every file for blocked strings, Chinese characters and tokens, and checks that every deployment file is present and parses |
+| `ci.yml` | runs the unit tests, executes all 26 notebooks, scans every file for blocked strings, Chinese characters and tokens, and checks that every deployment file is present and parses |
 | `deploy-hf-space.yml` | assembles the Space folder and publishes it to the Hugging Face Space |
 
 The Space workflow needs two repository secrets, `HF_TOKEN` and
@@ -273,6 +292,7 @@ It is small, dependency-light and fully tested.
 | Module | Responsibility |
 |---|---|
 | `config` | Reads `GROQ_API_KEY` / `OPENAI_API_KEY` and resolves the provider |
+| `calculator` | The one calculator the tools share: the expression is extracted, parsed and never raised |
 | `knowledge` | The curated statements the offline engine draws on |
 | `providers` | The offline engine plus the live Groq and OpenAI adapters |
 | `text` | Tokenising, a light stemmer and a synonym map |
@@ -317,7 +337,7 @@ feat(exercises): complete the LLM anatomy and tokenisation tasks
 
 ## Verification
 
-`python tools/verify.py` runs everything in one go: all twenty five
+`python tools/verify.py` runs everything in one go: all twenty six
 notebooks, the unit tests, every Streamlit application, the WhatsApp bot, the
 deployment matrix and a scan of every file for the strings the brief rules
 out. It writes the result to `docs/verification.md`, and
