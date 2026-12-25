@@ -1,0 +1,47 @@
+name: Deploy to the Hugging Face Space
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-space
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Publish the Space
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_SPACE_ID: ${{ secrets.HF_SPACE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Report whether the Space is configured
+        run: |
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE_ID" ]; then
+            echo "HF_TOKEN and HF_SPACE_ID are not set, so there is nothing to publish."
+            echo "Add them under Settings, Secrets and variables, Actions."
+            exit 0
+          fi
+          echo "Publishing to $HF_SPACE_ID"
+
+      - name: Install the deployment tooling
+        if: env.HF_TOKEN != '' && env.HF_SPACE_ID != ''
+        run: python -m pip install --upgrade pip "huggingface_hub[cli]>=0.26"
+
+      - name: Assemble the Space folder
+        if: env.HF_TOKEN != '' && env.HF_SPACE_ID != ''
+        run: python tools/prepare_space.py --output build/space
+
+      - name: Upload the Space
+        if: env.HF_TOKEN != '' && env.HF_SPACE_ID != ''
+        run: python tools/publish_space.py --space "$HF_SPACE_ID" --folder build/space
