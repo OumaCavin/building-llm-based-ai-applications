@@ -96,6 +96,27 @@ The written walkthrough, with what each stage produced when it ran, is in
 
 ---
 
+## The prompt library
+
+The prompts that produced this repository, written to be reused. Fourteen of
+them, in order: a master brief, a scaffold, an intake sweep, a shared
+package, an exercise loop, a defect triage, an application build, a
+deployment matrix, a pipeline, a documentation set, a verification loop, a
+commit protocol, a release report, and an adaptor that retargets the whole
+library at a different project.
+
+| | |
+|---|---|
+| The prompts | [`prompts/`](prompts/) |
+| The playbook: the order, the gates between stages, what changes for a new subject, and the anti-patterns | [`docs/prompt_playbook.md`](docs/prompt_playbook.md) |
+| The checker | `python tools/check_prompts.py` |
+
+The three that carry most of the weight are the master brief, the exercise
+loop and the verification loop. The rest is the scaffolding that makes them
+hold together.
+
+---
+
 ## Technology
 
 | Layer | What is used | Where |
@@ -131,10 +152,13 @@ The written walkthrough, with what each stage produced when it ran, is in
 | `tools/capture_screenshots.py` | Starts each application in a browser and photographs it |
 | `tools/audit.py` | Scans every file for the blocked strings, for Chinese characters and for tokens |
 | `tools/check_deployment.py` | Checks that every deployment file is present and parses |
+| `tools/check_prompts.py` | Checks that the prompt library is complete and self-consistent |
+| `prompts/` | The prompts that produced this repository, written to be reused |
 | `tools/prepare_space.py` | Assembles the folder that is uploaded to the Space |
 | `docs/course_map.md` | Which notebook covers which course lesson and task |
 | `docs/deployment.md` | The full deployment guide, local and cloud |
 | `docs/end_to_end_report.md` | The written walkthrough of the end-to-end notebook |
+| `docs/prompt_playbook.md` | The prompt playbook: the order, the gates, the substitutions, the anti-patterns |
 | `docs/screenshots.md` | The screenshot gallery and how to refresh it |
 | `docs/verification.md` | The evidence that the notebooks actually run |
 
@@ -274,7 +298,7 @@ Two GitHub Actions workflows live in `.github/workflows/`.
 
 | Workflow | What it does |
 |---|---|
-| `ci.yml` | runs the unit tests, executes all 26 notebooks, scans every file for blocked strings, Chinese characters and tokens, and checks that every deployment file is present and parses |
+| `ci.yml` | runs the unit tests, executes all 26 notebooks, scans every file for blocked strings, Chinese characters and tokens, checks that every deployment file is present and parses, and checks that the prompt library is complete |
 | `deploy-hf-space.yml` | assembles the Space folder and publishes it to the Hugging Face Space |
 
 The Space workflow needs two repository secrets, `HF_TOKEN` and

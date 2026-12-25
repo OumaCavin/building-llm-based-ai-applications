@@ -67,3 +67,4 @@ committed, so the work can be read without running anything.
 | Five Streamlit applications and the WhatsApp bot | `apps/` |
 | The deployment files for a Hugging Face Space | `deploy/` |
 | The end-to-end walkthrough of the whole course | `notebooks/end_to_end_colab.ipynb` and `docs/end_to_end_report.md` |
+| The prompt library that produced this repository | `prompts/` and `docs/prompt_playbook.md` |
