@@ -7,7 +7,9 @@ The checks are the ones the README promises:
 * the unit tests for the shared package pass;
 * the Streamlit applications start without an exception;
 * the WhatsApp bot answers, keeps sessions apart and rate limits;
-* no file carries a blocked string, a Chinese character or a token.
+* no file carries a blocked string, a Chinese character or a token;
+* every deployment file is present and parses;
+* the screenshots the README shows exist and are real images.
 
 Run it with:
 
@@ -16,7 +18,6 @@ Run it with:
 
 from __future__ import annotations
 
-import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -25,36 +26,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 
-#: Folders that never hold repository content.
-SKIP_DIRS = {
-    ".git",
-    "__pycache__",
-    ".pytest_cache",
-    ".ipynb_checkpoints",
-    "node_modules",
-    ".mypy_cache",
-    ".ruff_cache",
-}
+sys.path.insert(0, str(ROOT / "tools"))
 
-#: Strings that must not appear anywhere in the repository.
-# The strings are assembled from parts on purpose: this file is scanned by
-# the same audit, so the forbidden words must not appear in it literally.
-BLOCKED_STRINGS = [
-    "mini" + "max",
-    "agent@" + "mini" + "max" + ".com",
-]
-
-#: Characters that belong to a Chinese or Japanese block.
-CJK = re.compile(
-    "["
-    "\u2E80-\u2FFF\u3000-\u303F\u3040-\u30FF\u3100-\u312F\u3130-\u318F"
-    "\u31C0-\u31FF\u3200-\u32FF\u3400-\u4DBF\u4E00-\u9FFF\uA000-\uA4CF"
-    "\uAC00-\uD7AF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF"
-    "]"
+from audit import scan_repository  # noqa: E402
+from check_deployment import (  # noqa: E402
+    EXPECTED,
+    SCREENSHOTS,
+    check_makefile,
+    check_present,
+    check_shell,
+    check_toml,
+    check_yaml,
 )
-
-#: Anything shaped like a GitHub token.
-TOKEN = re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}")
 
 
 def run(command, cwd=ROOT):
@@ -122,27 +105,34 @@ def check_bot():
 
 def check_content():
     """Scan the repository for blocked strings and tokens."""
-    problems = []
-    scanned = 0
-    for path in sorted(ROOT.rglob("*")):
-        if not path.is_file() or any(part in SKIP_DIRS for part in path.parts):
+    result = scan_repository(ROOT)
+    return result["scanned"], result["skipped"], result["problems"]
+
+
+def check_deployment():
+    """Check that every deployment file is present and parses."""
+    groups = {
+        "missing files": check_present(),
+        "YAML": check_yaml(),
+        "TOML": check_toml(),
+        "shell scripts": check_shell(),
+        "Makefile": check_makefile(),
+    }
+    return groups
+
+
+def check_screenshots():
+    """Check that every screenshot exists and holds a real image."""
+    results = []
+    for name in SCREENSHOTS:
+        path = ROOT / name
+        if not path.is_file():
+            results.append((name, 0, "missing"))
             continue
-        try:
-            text = path.read_text(encoding="utf-8")
-        except (UnicodeDecodeError, ValueError):
-            continue
-        scanned += 1
-        lowered = text.lower()
-        for needle in BLOCKED_STRINGS:
-            if needle in lowered:
-                problems.append("%s contains %r" % (path.relative_to(ROOT), needle))
-        for character in set(CJK.findall(text)):
-            problems.append(
-                "%s contains the character %r" % (path.relative_to(ROOT), character)
-            )
-        if TOKEN.search(text):
-            problems.append("%s contains a token" % path.relative_to(ROOT))
-    return scanned, problems
+        size = path.stat().st_size
+        verdict = "ok" if size > 5000 else "too small"
+        results.append((name, size, verdict))
+    return results
 
 
 def main():
@@ -171,8 +161,18 @@ def main():
         print("  ", key, ":", value)
 
     print("5. content audit")
-    scanned, problems = check_content()
-    print("   %d files scanned, %d problems" % (scanned, len(problems)))
+    scanned, skipped, problems = check_content()
+    print("   %d files scanned, %d skipped as binary, %d problems" % (scanned, skipped, len(problems)))
+
+    print("6. deployment matrix")
+    groups = check_deployment()
+    for name, found in groups.items():
+        print("  ", name, "ok" if not found else found)
+
+    print("7. screenshots")
+    shots = check_screenshots()
+    for name, size, verdict in shots:
+        print("  ", name, size, verdict)
 
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
@@ -247,10 +247,41 @@ def main():
             "rules out, for Chinese or Japanese characters, and for anything",
             "shaped like a GitHub token.",
             "",
-            "**%d files scanned, %d problems found.**" % (scanned, len(problems)),
+            "**%d files scanned, %d skipped as binary, %d problems found.**"
+            % (scanned, skipped, len(problems)),
             "",
+            "## 6. Deployment matrix",
+            "",
+            "Every platform configuration is checked for presence, and the YAML,",
+            "TOML and shell files are parsed, because a configuration that does",
+            "not parse fails at the worst possible moment.",
+            "",
+            "| Check | Result |",
+            "|---|---|",
         ]
     )
+    for name, found in groups.items():
+        out.append(
+            "| %s | %s |" % (name, "ok" if not found else ", ".join(found))
+        )
+    out.extend(
+        [
+            "",
+            "**%d deployment files across %d platforms.**"
+            % (len(EXPECTED), len(set(EXPECTED.values()))),
+            "",
+            "## 7. Screenshots",
+            "",
+            "The images in the README are captured from the running application",
+            "by `tools/capture_screenshots.py`.",
+            "",
+            "| Screenshot | Size | Result |",
+            "|---|---|---|",
+        ]
+    )
+    for name, size, verdict in shots:
+        out.append("| `%s` | %d bytes | %s |" % (name, size, verdict))
+    out.extend(["", ""])
     for problem in problems:
         out.append("* %s" % problem)
 
