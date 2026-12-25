@@ -12,6 +12,7 @@ Everything is written for Python 3.9+ and depends only on the standard
 library plus NumPy.
 """
 
+from .calculator import calculate, evaluate_arithmetic, extract_arithmetic
 from .config import Settings, load_settings
 from .knowledge import KnowledgeBase, KB_FACTS, default_knowledge_base
 from .providers import (
@@ -35,6 +36,9 @@ from .twins import DigitalTwin, ACTIVITY_LABELS
 __version__ = "1.0.0"
 
 __all__ = [
+    "calculate",
+    "evaluate_arithmetic",
+    "extract_arithmetic",
     "Settings",
     "load_settings",
     "KnowledgeBase",

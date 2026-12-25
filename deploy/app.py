@@ -16,8 +16,6 @@ On a Space, copy the src/llm_twin package next to this file so the
 import above finds it.
 """
 
-import ast
-import operator
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -42,47 +40,12 @@ from llm_twin import (
     RAGPipeline,
     Tool,
     ToolRegistry,
+    calculate,
     default_knowledge_base,
 )
 from llm_twin.providers import get_client
 
 st.set_page_config(page_title="Digital Twin", layout="wide")
-
-#: Arithmetic operators the calculator tool is allowed to use.
-OPERATORS = {
-    ast.Add: operator.add,
-    ast.Sub: operator.sub,
-    ast.Mult: operator.mul,
-    ast.Div: operator.truediv,
-    ast.FloorDiv: operator.floordiv,
-    ast.Mod: operator.mod,
-    ast.Pow: operator.pow,
-    ast.USub: operator.neg,
-    ast.UAdd: operator.pos,
-}
-
-
-def safe_arithmetic(expression: str) -> float:
-    """Evaluate an arithmetic expression, allowing numbers and nothing else.
-
-    Tool arguments come from a model, so they are treated as untrusted input
-    and never handed to eval.
-    """
-    tree = ast.parse(str(expression).strip(), mode="eval")
-
-    def walk(node):
-        if isinstance(node, ast.Expression):
-            return walk(node.body)
-        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
-            return node.value
-        if isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:
-            return OPERATORS[type(node.op)](walk(node.left), walk(node.right))
-        if isinstance(node, ast.UnaryOp) and type(node.op) in OPERATORS:
-            return OPERATORS[type(node.op)](walk(node.operand))
-        raise ValueError("Only arithmetic on numbers is allowed.")
-
-    return walk(tree)
-
 
 @st.cache_resource
 def build_twin():
@@ -105,7 +68,7 @@ def build_twin():
                 "type": "object",
                 "properties": {"expression": {"type": "string"}},
             },
-            func=lambda expression="": str(safe_arithmetic(expression)),
+            func=lambda expression="": calculate(expression),
         )
     )
 
