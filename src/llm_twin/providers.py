@@ -1,0 +1,457 @@
+"""Chat clients: one deterministic offline engine plus live Groq and OpenAI adapters.
+
+The five universal API components taught in Module 1 are visible in this
+module:
+
+1. base URL - the address of the model server;
+2. API key - proof that the caller is allowed to use it;
+3. authorisation header - how the key travels with the request;
+4. model string - which model should answer;
+5. messages list - the conversation, oldest turn first.
+
+The function build_client returns the right client for the environment, so a
+notebook never has to care whether a key is present.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from typing import Any, Dict, List, Optional, Sequence
+
+from .config import Settings, load_settings
+from .knowledge import KnowledgeBase, default_knowledge_base
+from .text import tokenise
+
+#: The default Groq endpoint used by the course.
+GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+
+#: The default OpenAI endpoint used by the course.
+OPENAI_BASE_URL = "https://api.openai.com/v1"
+
+
+class ChatResponse:
+    """The result of one chat call."""
+
+    def __init__(
+        self,
+        content: str,
+        model: str = "",
+        provider: str = "offline",
+        prompt_tokens: Optional[int] = None,
+        completion_tokens: Optional[int] = None,
+        total_tokens: Optional[int] = None,
+        raw: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        self.content = content
+        self.model = model
+        self.provider = provider
+        self.prompt_tokens = prompt_tokens
+        self.completion_tokens = completion_tokens
+        self.total_tokens = total_tokens
+        self.raw = raw
+
+    def __str__(self) -> str:
+        return self.content
+
+    def __repr__(self) -> str:
+        return (
+            f"ChatResponse(provider={self.provider!r}, model={self.model!r}, "
+            f"tokens={self.total_tokens})"
+        )
+
+
+class ChatClient:
+    """Base class for every chat client in the course."""
+
+    provider = "base"
+
+    def __init__(self, model: str = "", temperature: float = 0.0) -> None:
+        self.model = model
+        self.temperature = temperature
+
+    def chat(
+        self,
+        messages: Sequence[Dict[str, str]],
+        model: Optional[str] = None,
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+        json_schema: Optional[Dict[str, Any]] = None,
+    ) -> ChatResponse:
+        raise NotImplementedError
+
+    def complete(self, prompt: str, **kwargs: Any) -> ChatResponse:
+        """Send a single user message and return the answer."""
+        return self.chat([{"role": "user", "content": prompt}], **kwargs)
+
+
+_EXAMPLE_MARKERS = re.compile(
+    r"(^|\n)\s*(example|sample|input)\s*\d*\s*[:.\-]", re.IGNORECASE
+)
+_OUTPUT_MARKERS = re.compile(
+    r"(^|\n)\s*(output|answer|response|result)s?\s*\d*\s*[:.\-]", re.IGNORECASE
+)
+
+
+class _Passage:
+    """A retrieved passage treated the same way as a knowledge-base fact."""
+
+    def __init__(self, text: str) -> None:
+        self.text = text
+        self.topic = "context"
+
+
+class OfflineClient(ChatClient):
+    """A deterministic stand-in for a hosted model.
+
+    It is not a language model. It answers by retrieving statements from the
+    bundled knowledge base and then shaping the answer to match the style the
+    prompt asks for:
+
+    * "step by step" produces visible reasoning steps;
+    * "as JSON" produces a JSON object;
+    * "list N" produces a numbered list;
+    * a prompt that contains worked examples produces an answer in the shape
+      of those examples.
+
+    The same prompt always produces the same answer, which is what makes the
+    notebooks verifiable.
+    """
+
+    provider = "offline"
+
+    def __init__(
+        self,
+        model: str = "offline-deterministic",
+        temperature: float = 0.0,
+        knowledge_base: Optional[KnowledgeBase] = None,
+    ) -> None:
+        super().__init__(model=model, temperature=temperature)
+        self.kb = knowledge_base or default_knowledge_base()
+
+    def chat(
+        self,
+        messages: Sequence[Dict[str, str]],
+        model: Optional[str] = None,
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+        json_schema: Optional[Dict[str, Any]] = None,
+    ) -> ChatResponse:
+        system, conversation = self._split(messages)
+        user_text = self._last_user(conversation)
+        style = self._detect_style(user_text, system)
+
+        passages = self._extract_context(user_text)
+        if passages:
+            # A grounded prompt already carries its own evidence, so answer
+            # from that instead of from the bundled knowledge base.
+            body = self._compose(
+                [_Passage(text) for text in passages], style, user_text
+            )
+        elif style == "few_shot":
+            body = self._few_shot_answer(user_text)
+        else:
+            facts = self.kb.search(self._query_text(user_text, system), limit=3)
+            body = self._compose(facts, style, user_text)
+
+        if json_schema is not None:
+            body = self._as_json(body, json_schema)
+
+        if max_tokens:
+            body = self._truncate(body, max_tokens)
+
+        prompt_tokens = self._count(system) + sum(
+            self._count(message.get("content", "")) for message in conversation
+        )
+        completion_tokens = self._count(body)
+        return ChatResponse(
+            content=body,
+            model=model or self.model,
+            provider=self.provider,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            total_tokens=prompt_tokens + completion_tokens,
+        )
+
+    @staticmethod
+    def _extract_context(user_text: str) -> List[str]:
+        """Pull the evidence out of a grounded prompt.
+
+        Two shapes are recognised: numbered passages such as "[1] ..." and
+        bullets listed under a "Context:" or "Facts:" header.
+        """
+        passages: List[str] = []
+        in_facts = False
+        for line in (user_text or "").splitlines():
+            numbered = re.match(r"^\s*\[(\d+)\]\s+(.*\S)\s*$", line)
+            if numbered:
+                passages.append(numbered.group(2))
+                continue
+            header = re.match(r"^\s*(?:context|facts|evidence)\s*:\s*$", line, re.I)
+            if header:
+                in_facts = True
+                continue
+            bullet = re.match(r"^\s*[-*]\s+(.*\S)\s*$", line)
+            if bullet and in_facts:
+                passages.append(bullet.group(1))
+                continue
+            if line.strip():
+                in_facts = False
+        return passages
+
+    @staticmethod
+    def _split(messages: Sequence[Dict[str, str]]):
+        system_parts = [
+            m.get("content", "") for m in messages if m.get("role") == "system"
+        ]
+        rest = [m for m in messages if m.get("role") != "system"]
+        return "\n".join(system_parts), rest
+
+    @staticmethod
+    def _last_user(conversation: Sequence[Dict[str, str]]) -> str:
+        for message in reversed(conversation):
+            if message.get("role") == "user":
+                return message.get("content", "")
+        if conversation:
+            return conversation[-1].get("content", "")
+        return ""
+
+    @staticmethod
+    def _query_text(user_text: str, system: str) -> str:
+        """The retrieval query drops any few-shot block from the prompt."""
+        text = user_text
+        marker = re.search(r"(^|\n)\s*now\s*[:.\-]", text, re.IGNORECASE)
+        if marker:
+            text = text[marker.end():]
+        return (text + " " + system).strip()
+
+    @staticmethod
+    def _detect_style(user_text: str, system: str) -> str:
+        blob = (user_text + " " + system).lower()
+        if re.search(r"\bjson\b", blob):
+            return "json"
+        if re.search(r"step[- ]by[- ]step|let'?s think|reason", blob):
+            return "chain_of_thought"
+        if _EXAMPLE_MARKERS.search(user_text) and _OUTPUT_MARKERS.search(user_text):
+            return "few_shot"
+        if re.search(
+            r"\b(list|top|bottom)\s*\d+|\d+\s+(items|points|ways|reasons)", blob
+        ):
+            return "numbered"
+        return "default"
+
+    def _compose(self, facts: List[Any], style: str, user_text: str) -> str:
+        if not facts:
+            return (
+                "No statement in the local knowledge base matches that question. "
+                "Add the fact to llm_twin.knowledge.KB_FACTS, or set a provider "
+                "key so a hosted model can answer instead."
+            )
+
+        if style == "chain_of_thought":
+            lines = ["Step 1 - understand the question:", "  " + user_text.strip()]
+            lines.append("Step 2 - find the statements that bear on it:")
+            for fact in facts:
+                lines.append("  - " + fact.text)
+            lines.append("Step 3 - combine them into an answer:")
+            lines.append("  " + " ".join(fact.text for fact in facts))
+            return "\n".join(lines)
+
+        if style == "numbered":
+            count = self._requested_count(user_text)
+            chosen = facts[:count]
+            header = "%d point(s) that answer the question:" % len(chosen)
+            body = "\n".join(
+                "%d. %s" % (index, fact.text)
+                for index, fact in enumerate(chosen, start=1)
+            )
+            return header + "\n" + body
+
+        return " ".join(fact.text for fact in facts)
+
+    @staticmethod
+    def _requested_count(user_text: str) -> int:
+        match = re.search(
+            r"(?:top|bottom|first)?\s*(\d+)\s+"
+            r"(?:items|points|ways|reasons|steps|things|bullets|examples)",
+            user_text.lower(),
+        )
+        if match:
+            return max(1, min(int(match.group(1)), 5))
+        return 3
+
+    def _few_shot_answer(self, user_text: str) -> str:
+        """Mirror the shape of the worked examples in the prompt."""
+        blocks = re.split(
+            r"(?=\n\s*(?:example|sample|input)\s*\d*)", user_text
+        )
+        template = None
+        for block in blocks:
+            if _OUTPUT_MARKERS.search(block):
+                template = block
+        if template is None:
+            facts = self.kb.search(self._query_text(user_text, ""), 3)
+            return self._compose(facts, "default", user_text)
+
+        parts = _OUTPUT_MARKERS.split(template, maxsplit=1)
+        if len(parts) < 2:
+            facts = self.kb.search(self._query_text(user_text, ""), 3)
+            return self._compose(facts, "default", user_text)
+
+        shape = parts[1].strip()
+        facts = self.kb.search(self._query_text(user_text, ""), limit=2)
+        topic = facts[0].topic if facts else "answer"
+        filled = shape.replace("{topic}", topic).replace(
+            "{answer}", facts[0].text if facts else topic
+        )
+        return filled
+
+    @staticmethod
+    def _as_json(body: str, schema: Dict[str, Any]) -> str:
+        fields = list(schema.get("properties", {}).keys()) or ["answer"]
+        payload: Dict[str, Any] = {}
+        for name in fields:
+            payload[name] = body.strip()
+        return json.dumps(payload, indent=2, ensure_ascii=False)
+
+    @staticmethod
+    def _truncate(text: str, max_tokens: int) -> str:
+        words = text.split()
+        if len(words) <= max_tokens:
+            return text
+        return " ".join(words[:max_tokens])
+
+    @staticmethod
+    def _count(text: str) -> int:
+        return len(text.split()) if text.strip() else 0
+
+
+class _HTTPChatClient(ChatClient):
+    """Shared plumbing for the OpenAI-compatible live endpoints."""
+
+    def __init__(
+        self,
+        api_key: str,
+        base_url: str,
+        model: str,
+        temperature: float = 0.0,
+        timeout: float = 60.0,
+    ) -> None:
+        super().__init__(model=model, temperature=temperature)
+        self.api_key = api_key
+        self.base_url = base_url.rstrip("/")
+        self.timeout = timeout
+
+    def _headers(self) -> Dict[str, str]:
+        return {
+            "Authorization": "Bearer " + self.api_key,
+            "Content-Type": "application/json",
+        }
+
+    def _payload(
+        self,
+        messages: Sequence[Dict[str, str]],
+        model: Optional[str],
+        temperature: Optional[float],
+        max_tokens: Optional[int],
+        json_schema: Optional[Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        payload: Dict[str, Any] = {
+            "model": model or self.model,
+            "messages": list(messages),
+            "temperature": self.temperature if temperature is None else temperature,
+        }
+        if max_tokens:
+            payload["max_tokens"] = max_tokens
+        if json_schema:
+            payload["response_format"] = {"type": "json_object"}
+        return payload
+
+    def _parse(self, data: Dict[str, Any]) -> ChatResponse:
+        choices = data.get("choices") or [{}]
+        message = choices[0].get("message") or {}
+        usage = data.get("usage") or {}
+        return ChatResponse(
+            content=message.get("content", ""),
+            model=data.get("model", self.model),
+            provider=self.provider,
+            prompt_tokens=usage.get("prompt_tokens"),
+            completion_tokens=usage.get("completion_tokens"),
+            total_tokens=usage.get("total_tokens"),
+            raw=data,
+        )
+
+    def chat(
+        self,
+        messages: Sequence[Dict[str, str]],
+        model: Optional[str] = None,
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+        json_schema: Optional[Dict[str, Any]] = None,
+    ) -> ChatResponse:
+        import requests
+
+        payload = self._payload(messages, model, temperature, max_tokens, json_schema)
+        response = requests.post(
+            self.base_url + "/chat/completions",
+            headers=self._headers(),
+            json=payload,
+            timeout=self.timeout,
+        )
+        response.raise_for_status()
+        return self._parse(response.json())
+
+
+class GroqClient(_HTTPChatClient):
+    """Live client for Groq's OpenAI-compatible endpoint."""
+
+    provider = "groq"
+
+    def __init__(
+        self,
+        api_key: str,
+        base_url: str = GROQ_BASE_URL,
+        default_model: str = "llama-3.3-70b-versatile",
+        temperature: float = 0.0,
+    ) -> None:
+        super().__init__(api_key, base_url, default_model, temperature)
+
+
+class OpenAIClient(_HTTPChatClient):
+    """Live client for the OpenAI chat completions endpoint."""
+
+    provider = "openai"
+
+    def __init__(
+        self,
+        api_key: str,
+        base_url: str = OPENAI_BASE_URL,
+        default_model: str = "gpt-4o-mini",
+        temperature: float = 0.0,
+    ) -> None:
+        super().__init__(api_key, base_url, default_model, temperature)
+
+
+def build_client(settings: Optional[Settings] = None) -> ChatClient:
+    """Return the client that matches the current settings."""
+    settings = settings or load_settings()
+    if settings.provider == "groq" and settings.api_key:
+        return GroqClient(
+            api_key=settings.api_key,
+            base_url=settings.base_url or GROQ_BASE_URL,
+            default_model=settings.model,
+            temperature=settings.temperature,
+        )
+    if settings.provider == "openai" and settings.api_key:
+        return OpenAIClient(
+            api_key=settings.api_key,
+            base_url=settings.base_url or OPENAI_BASE_URL,
+            default_model=settings.model,
+            temperature=settings.temperature,
+        )
+    return OfflineClient(model=settings.model, temperature=settings.temperature)
+
+
+def get_client(provider: Optional[str] = None, model: Optional[str] = None) -> ChatClient:
+    """Build a client from the environment, optionally overriding the provider."""
+    return build_client(load_settings(provider=provider, model=model))
