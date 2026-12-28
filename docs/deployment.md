@@ -136,8 +136,14 @@ The CI workflow does both steps for you on every push to `main`. See
 
 ### Streamlit Community Cloud
 
-The course's own deployment is live at
-<https://llm-based-ai-application.streamlit.app/>.
+The course's own deployments are live:
+
+| Application | Address |
+|---|---|
+| Digital twin | <https://llm-based-ai-application.streamlit.app/> |
+| Calculator | <https://llm-based-ai-calculator.streamlit.app/> |
+| Dashboard | <https://llm-based-ai-dashboard.streamlit.app/> |
+| Chat | <https://llm-based-ai-chat.streamlit.app/> |
 
 The repository is deployable as it stands, because Streamlit Community
 Cloud builds from the repository itself. Point it at

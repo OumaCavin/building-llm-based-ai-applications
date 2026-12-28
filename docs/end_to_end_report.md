@@ -156,10 +156,13 @@ ship it, and the eight platforms that have a checked configuration:
 Hugging Face Spaces, Streamlit Community Cloud, Render, Railway, Fly.io,
 Google Cloud Run, AWS Copilot and Azure Container Apps.
 
-The course's own deployment is live at
-<https://llm-based-ai-application.streamlit.app/>, and the interface is the
-one described above: the profile, the settings and the statistics in the
-sidebar, and the conversation in the middle.
+The course's own deployments are live at
+<https://llm-based-ai-application.streamlit.app/> for the digital twin,
+<https://llm-based-ai-calculator.streamlit.app/> for the calculator,
+<https://llm-based-ai-dashboard.streamlit.app/> for the dashboard and
+<https://llm-based-ai-chat.streamlit.app/> for the chat. The interface is the one described above:
+the profile, the settings and the statistics in the sidebar, and the
+conversation in the middle.
 
 Full lesson in
 `notebooks/module_4_deployment/week4_14_frontend_ui_streamlit.ipynb`, and

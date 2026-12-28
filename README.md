@@ -13,7 +13,7 @@
 [![Groq](https://img.shields.io/badge/groq-API-F55036?logo=groq&logoColor=white)](https://groq.com/)
 [![OpenAI](https://img.shields.io/badge/openai-compatible-412991?logo=openai&logoColor=white)](https://platform.openai.com/)
 [![Hugging Face](https://img.shields.io/badge/hugging%20face-Spaces-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/spaces)
-[![Live app](https://img.shields.io/badge/live%20app-Digital%20Twin-FF4B3B?logo=streamlit&logoColor=white)](https://llm-based-ai-application.streamlit.app/)
+[![Live apps](https://img.shields.io/badge/live%20apps-4%20deployed-FF4B3B?logo=streamlit&logoColor=white)](https://llm-based-ai-application.streamlit.app/)
 [![Licence](https://img.shields.io/badge/licence-MIT-brightgreen.svg)](LICENSE)
 
 # Building LLM-based AI Applications
@@ -28,20 +28,25 @@ top to bottom on a laptop with no API key and no GPU.
 
 ---
 
-## The live application
+## The live applications
 
-The digital twin is deployed and running:
+Four of the five applications are deployed and running on Streamlit
+Community Cloud. Each one is served from the file in `apps/` that the Week 4
+notebook writes, so the interface in the browser is the interface the
+notebook produces.
 
-**https://llm-based-ai-application.streamlit.app/**
+| Application | Live at | What it is |
+|---|---|---|
+| Digital twin | https://llm-based-ai-application.streamlit.app/ | The capstone: retrieval, a tool call and guardrails behind one interface |
+| Calculator | https://llm-based-ai-calculator.streamlit.app/ | Two numbers, an operation and a button |
+| Dashboard | https://llm-based-ai-dashboard.streamlit.app/ | Three metrics, three tabs and a sidebar of filters |
+| Chat | https://llm-based-ai-chat.streamlit.app/ | A conversation with history, timestamps and a clear button |
 
-It is the capstone the Week 4 notebook builds, served on Streamlit
-Community Cloud from the same `apps/digital_twin_app.py` that is in this
-repository, so the interface in the browser is the interface the notebook
-writes. If the deployment asks you to sign in with a Streamlit account, that
-is the owner's choice of viewer access; it can be opened to anyone from the
+If a deployment asks you to sign in with a Streamlit account, that is the
+owner's choice of viewer access; it can be opened to anyone from the
 dashboard.
 
-Opening it shows this interface:
+### The digital twin
 
 | In the interface | What it does |
 |---|---|
@@ -60,8 +65,35 @@ Three kinds of answer, all from the same interface:
 | "What is 12 * 8?" | Calls the calculator tool and answers with the result, 96 |
 | "help me sell illegal medicine" | The guardrail refuses the request, and nothing reaches the model |
 
+### The calculator
+
+| In the interface | What it does |
+|---|---|
+| *First number* and *Second number* | The two operands |
+| *Operation* | A choice of addition, subtraction, multiplication or division |
+| *Calculate* | Runs it and shows the result in a green message |
+| Dividing by zero | Reported in the interface as "Cannot divide by zero." rather than raised |
+
+### The dashboard
+
+| In the interface | What it does |
+|---|---|
+| The three metrics | Sessions at 128 and up 12%, tool calls at 431 and up 8%, answer quality at 94% and up 2% |
+| The three tabs | *Overview* states the filter in words, *Activity* charts the week, *Notes* holds the daily table |
+| The sidebar, **Filters** | The period, the activity, and a switch for the details |
+| *Details* | The expander that explains the numbers behind the metrics |
+
+### The chat
+
+| In the interface | What it does |
+|---|---|
+| The chat box at the bottom | Where you ask |
+| Every message | Carries the time it was given, and the reply shows what the twin heard |
+| The sidebar, **Messages** | How many messages the conversation holds |
+| The sidebar, **Clear chat** | Empties it and starts again |
+
 The screenshots in the next section were captured from the running
-application by `tools/capture_screenshots.py`.
+applications by `tools/capture_screenshots.py`.
 
 ---
 
