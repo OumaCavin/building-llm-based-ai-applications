@@ -81,9 +81,9 @@ One messy message was cleaned, and five fields were pulled out of it by
 shape rather than by understanding: the email, the date, the phone number,
 the time and the invoice number. The message was split into four chunks of
 at most 120 characters, and the window was given a budget of 40 tokens
-against a message of 41. Two of the four chunks were kept and two were
-dropped, which is the point: the window is a budget, and something has to
-lose.
+against a message of 39. Two of the four chunks were kept, 26 tokens of the
+budget, and two were dropped, which is the point: the window is a budget,
+and something has to lose.
 
 Full lesson in
 `notebooks/module_2_embeddings_and_rag/week2_06_string_surgery_text_processing.ipynb`.
@@ -186,9 +186,9 @@ The fix:
 * The screenshot of the twin calling a tool was taken again.
 
 The guardrail in the same pass learned to recognise a phone number written
-the way people write it, `+254 712 345 678`, and not only `0712345678`, and
-the output guardrail now says when it redacted something instead of
-reporting that everything passed.
+the way people write it, with the country code and with spaces or without,
+and not only `0712345678`, and the output guardrail now says when it
+redacted something instead of reporting that everything passed.
 
 ## The evidence
 

@@ -10,37 +10,37 @@ Run everything again with:
 python tools/verify.py
 ```
 
-Last run: **2026-12-25 23:41 UTC**
+Last run: **2026-12-28 08:01 UTC**
 
 ## 1. Notebooks
 
 ```
-PASS     end_to_end_colab.ipynb                                            2.5s  ok
-PASS     module_1_llm_foundations/01_probability_neural_networks.ipynb     6.5s  ok
-PASS     module_1_llm_foundations/01_probability_neural_networks_plain_english.ipynb    5.6s  ok
-PASS     module_1_llm_foundations/02_llm_architecture_anatomy.ipynb        7.4s  ok
-PASS     module_1_llm_foundations/03_transformer_attention.ipynb           5.6s  ok
-PASS     module_1_llm_foundations/04_prompting_techniques.ipynb            2.3s  ok
-PASS     module_1_llm_foundations/04_prompting_techniques_plain_english.ipynb    3.2s  ok
-PASS     module_1_llm_foundations/universal_api_components.ipynb           1.5s  ok
-PASS     module_2_embeddings_and_rag/week2_06_string_surgery_text_processing.ipynb    3.3s  ok
-PASS     module_2_embeddings_and_rag/week2_06_string_surgery_text_processing_plain_english.ipynb    2.6s  ok
-PASS     module_2_embeddings_and_rag/week2_07_context_window_management_plain_english.ipynb    2.6s  ok
-PASS     module_2_embeddings_and_rag/week2_08_embeddings_deep_dive.ipynb    6.5s  ok
-PASS     module_2_embeddings_and_rag/week2_08_embeddings_deep_dive_plain_english.ipynb    4.2s  ok
-PASS     module_2_embeddings_and_rag/week2_09_rag_101_retrieval_systems.ipynb    5.1s  ok
-PASS     module_2_embeddings_and_rag/week2_09_rag_101_retrieval_systems_plain_english.ipynb    2.9s  ok
-PASS     module_3_agents/week3_10_tool_use_ai_agents.ipynb                 1.4s  ok
-PASS     module_3_agents/week3_10_tool_use_ai_agents_plain_english.ipynb    1.7s  ok
-PASS     module_3_agents/week3_11_evaluations_testing_ai_plain_english.ipynb   10.6s  ok
-PASS     module_3_agents/week3_12_guardrails_safety.ipynb                  1.4s  ok
-PASS     module_3_agents/week3_12_guardrails_safety_plain_english.ipynb    2.0s  ok
-PASS     module_3_agents/week3_13_red_teaming_security.ipynb               1.4s  ok
-PASS     module_3_agents/week3_13_red_teaming_security_plain_english.ipynb    1.7s  ok
-PASS     module_4_deployment/week4_14_frontend_ui_streamlit.ipynb          1.5s  ok
-PASS     module_4_deployment/week4_15_deployment_hosting.ipynb             1.6s  ok
-PASS     module_4_deployment/week4_16_pitching_storytelling.ipynb          1.5s  ok
-PASS     module_4_deployment/week4_17_mobile_reality_whatsapp.ipynb        1.8s  ok
+PASS     end_to_end_colab.ipynb                                            1.3s  ok
+PASS     module_1_llm_foundations/01_probability_neural_networks.ipynb     2.9s  ok
+PASS     module_1_llm_foundations/01_probability_neural_networks_plain_english.ipynb    2.6s  ok
+PASS     module_1_llm_foundations/02_llm_architecture_anatomy.ipynb        3.3s  ok
+PASS     module_1_llm_foundations/03_transformer_attention.ipynb           2.9s  ok
+PASS     module_1_llm_foundations/04_prompting_techniques.ipynb            1.3s  ok
+PASS     module_1_llm_foundations/04_prompting_techniques_plain_english.ipynb    1.6s  ok
+PASS     module_1_llm_foundations/universal_api_components.ipynb           0.8s  ok
+PASS     module_2_embeddings_and_rag/week2_06_string_surgery_text_processing.ipynb    1.6s  ok
+PASS     module_2_embeddings_and_rag/week2_06_string_surgery_text_processing_plain_english.ipynb    1.4s  ok
+PASS     module_2_embeddings_and_rag/week2_07_context_window_management_plain_english.ipynb    1.4s  ok
+PASS     module_2_embeddings_and_rag/week2_08_embeddings_deep_dive.ipynb    3.2s  ok
+PASS     module_2_embeddings_and_rag/week2_08_embeddings_deep_dive_plain_english.ipynb    2.0s  ok
+PASS     module_2_embeddings_and_rag/week2_09_rag_101_retrieval_systems.ipynb    2.4s  ok
+PASS     module_2_embeddings_and_rag/week2_09_rag_101_retrieval_systems_plain_english.ipynb    1.5s  ok
+PASS     module_3_agents/week3_10_tool_use_ai_agents.ipynb                 0.8s  ok
+PASS     module_3_agents/week3_10_tool_use_ai_agents_plain_english.ipynb    1.0s  ok
+PASS     module_3_agents/week3_11_evaluations_testing_ai_plain_english.ipynb    1.1s  ok
+PASS     module_3_agents/week3_12_guardrails_safety.ipynb                  0.8s  ok
+PASS     module_3_agents/week3_12_guardrails_safety_plain_english.ipynb    0.9s  ok
+PASS     module_3_agents/week3_13_red_teaming_security.ipynb               4.0s  ok
+PASS     module_3_agents/week3_13_red_teaming_security_plain_english.ipynb    0.9s  ok
+PASS     module_4_deployment/week4_14_frontend_ui_streamlit.ipynb          0.9s  ok
+PASS     module_4_deployment/week4_15_deployment_hosting.ipynb             1.0s  ok
+PASS     module_4_deployment/week4_16_pitching_storytelling.ipynb          0.9s  ok
+PASS     module_4_deployment/week4_17_mobile_reality_whatsapp.ipynb        0.9s  ok
 ```
 
 **26 of 26 notebooks executed cleanly.**
