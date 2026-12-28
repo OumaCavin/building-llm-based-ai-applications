@@ -136,6 +136,9 @@ The CI workflow does both steps for you on every push to `main`. See
 
 ### Streamlit Community Cloud
 
+The course's own deployment is live at
+<https://llm-based-ai-application.streamlit.app/>.
+
 The repository is deployable as it stands, because Streamlit Community
 Cloud builds from the repository itself. Point it at
 `apps/digital_twin_app.py` and deploy. The full walkthrough is in

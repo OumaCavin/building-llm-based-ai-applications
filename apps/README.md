@@ -12,6 +12,14 @@ notebook cell, so running the notebooks regenerates them exactly.
 | `digital_twin_app.py` | Week 4.1, exercise 5 | The capstone: retrieval, tools and guardrails behind one interface |
 | `whatsapp_bot.py` | Week 4.4, exercises 2 and 3 | The same twin as a WhatsApp bot |
 
+## The live deployment
+
+The digital twin runs here:
+
+https://llm-based-ai-application.streamlit.app/
+
+It is the same `apps/digital_twin_app.py` that is in this repository.
+
 ## Run a Streamlit app
 
 ```bash

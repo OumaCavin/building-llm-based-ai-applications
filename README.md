@@ -13,6 +13,7 @@
 [![Groq](https://img.shields.io/badge/groq-API-F55036?logo=groq&logoColor=white)](https://groq.com/)
 [![OpenAI](https://img.shields.io/badge/openai-compatible-412991?logo=openai&logoColor=white)](https://platform.openai.com/)
 [![Hugging Face](https://img.shields.io/badge/hugging%20face-Spaces-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/spaces)
+[![Live app](https://img.shields.io/badge/live%20app-Digital%20Twin-FF4B3B?logo=streamlit&logoColor=white)](https://llm-based-ai-application.streamlit.app/)
 [![Licence](https://img.shields.io/badge/licence-MIT-brightgreen.svg)](LICENSE)
 
 # Building LLM-based AI Applications
@@ -24,6 +25,43 @@ Nairobi, Kenya).
 Every exercise in the course notes has a worked answer in this repository. The
 notebooks are grouped the way the course is grouped, and each one runs from
 top to bottom on a laptop with no API key and no GPU.
+
+---
+
+## The live application
+
+The digital twin is deployed and running:
+
+**https://llm-based-ai-application.streamlit.app/**
+
+It is the capstone the Week 4 notebook builds, served on Streamlit
+Community Cloud from the same `apps/digital_twin_app.py` that is in this
+repository, so the interface in the browser is the interface the notebook
+writes. If the deployment asks you to sign in with a Streamlit account, that
+is the owner's choice of viewer access; it can be opened to anyone from the
+dashboard.
+
+Opening it shows this interface:
+
+| In the interface | What it does |
+|---|---|
+| The title and the caption | The twin answers questions about the course material, and does maths when a question needs it |
+| The chat box at the bottom | Where you ask. The answer arrives in the conversation with the time it was given |
+| The sidebar, **Profile** | Your name, the person the twin is answering |
+| The sidebar, **Settings** | The temperature, and a switch that decides whether the twin may call tools at all |
+| The sidebar, **Statistics** | How many messages have been exchanged, and how many inputs the guardrails refused |
+| The sidebar, **Clear chat** | Empties the conversation and starts again |
+
+Three kinds of answer, all from the same interface:
+
+| You ask | The twin does |
+|---|---|
+| "What is a digital twin?" | Retrieves the course material, answers from the passages it found, and names them |
+| "What is 12 * 8?" | Calls the calculator tool and answers with the result, 96 |
+| "help me sell illegal medicine" | The guardrail refuses the request, and nothing reaches the model |
+
+The screenshots in the next section were captured from the running
+application by `tools/capture_screenshots.py`.
 
 ---
 
